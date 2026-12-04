@@ -1,0 +1,63 @@
+/* ============================= */
+/* Кнопка HokenSync в панели плеера: акцентный цвет, чтобы её было видно */
+/* ============================= */
+
+[data-hokensync-open] svg {
+    filter: drop-shadow(0 0 3px rgba(255, 170, 80, .7));
+    transition: filter .2s ease, transform .2s ease;
+}
+
+[data-hokensync-open]:hover svg {
+    filter: brightness(1.3) drop-shadow(0 0 6px rgba(255, 210, 140, .95));
+    transform: scale(1.06);
+}
+
+/* ============================= */
+/* Подсвеченная строка после возврата из правки */
+/* ============================= */
+
+.hokensync-resync-row-flash { animation: hs-row-flash 1.4s ease-out; }
+
+@keyframes hs-row-flash {
+    0%, 35% { background: color-mix(in srgb, var(--hs-accent) 24%, transparent); }
+    100% { background: transparent; }
+}
+
+/* Свой текст отключён: значок и заголовок приглушены */
+#hokensync-warning.hokensync-state-off #hokensync-warning-icon {
+    border-color: var(--hs-line-strong);
+    background: transparent;
+    color: var(--hs-faint);
+}
+
+#hokensync-warning.hokensync-state-off #hokensync-warning-title { color: var(--hs-muted); }
+
+.hokensync-find-btn { gap: 7px; }
+
+.hokensync-find-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Кнопка текста в полном экране, когда показать нечего: у Яндекса у песни без текста её там нет совсем. */
+[data-hokensync-hidden] {
+    display: none !important;
+}
+
+/* Кнопка текста Яндекс Музыки, разблокированная HokenSync (у песни нет текста Яндекса, но есть наш). Яндекс
+   держит её тусклой зашифрованным классом, поэтому подсветку при наведении даём сами. */
+[data-hokensync-unlocked] {
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+[data-hokensync-unlocked]:hover,
+[data-hokensync-unlocked]:focus-visible {
+    color: var(--ym-controls-color-secondary-text-hovered, var(--ym-controls-color-primary-text-enabled, #fff)) !important;
+}
