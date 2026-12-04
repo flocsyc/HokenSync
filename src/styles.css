@@ -1,0 +1,21 @@
+/* HokenSync: стили разбиты по экранам в папке styles/. Порядок импорта важен — не меняй его. */
+@import './styles/00-base-window.css';
+@import './styles/01-layout-buttons.css';
+@import './styles/02-song-menu.css';
+@import './styles/03-editor-sync-review.css';
+@import './styles/04-resync-done-library.css';
+@import './styles/05-confirm-toast.css';
+@import './styles/06-scroll-animations-tooltips.css';
+@import './styles/07-song-menu-icons.css';
+@import './styles/08-input-lines-choice.css';
+@import './styles/09-player-button-toggle.css';
+@import './styles/10-glass-banner.css';
+@import './styles/11-editor-tabs.css';
+@import './styles/12-settings-seek-sync.css';
+@import './styles/13-glass-windows.css';
+@import './styles/14-ym-glass.css';
+@import './styles/15-cover-background.css';
+@import './styles/16-lyrics-view.css';
+@import './styles/17-floating-theme.css';
+@import './styles/18-stream-panel.css';
+@import './styles/19-hidden-scrollbars.css';
