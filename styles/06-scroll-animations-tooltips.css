@@ -1,0 +1,107 @@
+/* ============================= */
+/* Анимации: короткие и без смещений. Размытия и подпрыгивания убраны */
+/* ============================= */
+
+#hokensync-overlay { animation: hs-fade-in .18s ease-out both; }
+#hokensync-window { animation: hs-window-in .26s var(--hs-ease) both; }
+#hokensync-overlay.hokensync-closing { animation: hs-fade-out .2s ease-in forwards; }
+.hokensync-closing #hokensync-window { animation: hs-window-out .2s ease-in forwards; }
+
+#hokensync-content > *,
+#hokensync-warning > *,
+#hokensync-done-inner > * { animation: hs-fade-in .18s ease-out both; }
+
+.hokensync-delete-modal,
+.hokensync-delete-modal-card { animation: hs-fade-in .16s ease both; }
+
+.hokensync-delete-modal.hokensync-modal-closing,
+.hokensync-delete-modal-card.hokensync-modal-card-closing { animation: hs-fade-out .12s ease forwards; }
+
+@property --hokensync-loading-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.hokensync-memory-status-saving::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: 10px;
+    background: conic-gradient(from var(--hokensync-loading-angle), transparent 0deg, transparent 325deg, rgba(255, 255, 255, .08) 338deg, rgba(255, 255, 255, .85) 351deg, rgba(255, 255, 255, .08) 358deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: hs-loading-border 3s linear infinite;
+}
+
+@keyframes hs-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hs-fade-out { to { opacity: 0; } }
+@keyframes hs-window-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes hs-window-out { to { opacity: 0; transform: translateY(6px) scale(.985); } }
+@keyframes hs-toast-progress { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes hs-loading-border { from { --hokensync-loading-angle: 0deg; } to { --hokensync-loading-angle: 360deg; } }
+@keyframes hs-count-tick { from { opacity: .3; transform: scale(1.3); } to { opacity: 1; transform: none; } }
+@keyframes hs-count-done { from { opacity: .3; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes hs-ready { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--hs-bad) 55%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+
+@media (prefers-reduced-motion: reduce) {
+    #hokensync-overlay,
+    #hokensync-overlay *,
+    .hokensync-toast,
+    .hokensync-toast * {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .hokensync-toast::before { animation: none; }
+    .hokensync-draft-dot { animation: none; }
+}
+
+/* ============================= */
+/* Подсказки к кнопкам («жидкое стекло») */
+/* ============================= */
+
+#hokensync-tooltip {
+    position: fixed;
+    z-index: 200000;
+    width: max-content;
+    max-width: 250px;
+    box-sizing: border-box;
+    padding: 9px 13px 10px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 14px;
+    background: rgba(12, 13, 20, .6);
+    backdrop-filter: blur(14px) saturate(1.7);
+    box-shadow: none;
+    opacity: 0;
+    transition: opacity .16s ease;
+    pointer-events: none;
+}
+
+#hokensync-tooltip.hokensync-tooltip-visible {
+    opacity: 1;
+}
+
+.hokensync-tooltip-title {
+    color: var(--hs-text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.hokensync-tooltip-text {
+    margin-top: 3px;
+    color: var(--hs-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #hokensync-tooltip { transition: none; }
+}
+
+/* Перерисовка экрана разметки не должна заново проигрывать анимацию появления */
+#hokensync-content.hokensync-no-enter > * { animation: none; }

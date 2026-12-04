@@ -1,0 +1,395 @@
+/* ============================= */
+/* Поле ввода: слой подсветки частей + кнопка копирования */
+/* ============================= */
+
+.hokensync-textarea-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: min(var(--hs-col), 100%);
+    align-self: center;
+    display: flex;
+    margin-bottom: 16px;
+}
+
+.hokensync-textarea-backdrop,
+.hokensync-textarea-wrap #hokensync-textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 16px 48px 16px 18px;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 14px;
+    font: 14.5px/1.6 var(--hs-font);
+    letter-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+    tab-size: 4;
+}
+
+.hokensync-textarea-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--hs-surface);
+    color: var(--hs-text);
+    pointer-events: none;
+}
+
+.hokensync-textarea-wrap #hokensync-textarea {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    background: transparent;
+    color: transparent;
+}
+
+.hokensync-textarea-wrap #hokensync-textarea[readonly] { color: transparent; }
+.hokensync-textarea-wrap:has(#hokensync-textarea[readonly]) .hokensync-textarea-backdrop { color: var(--hs-muted); }
+
+.hokensync-textarea-wrap #hokensync-textarea::selection {
+    background: color-mix(in srgb, var(--hs-accent) 38%, transparent);
+    color: transparent;
+}
+
+.hokensync-hl-label {
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--hs-accent) 16%, transparent);
+    color: var(--hs-accent);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+.hokensync-copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--hs-raised) 88%, transparent);
+    color: var(--hs-muted);
+}
+
+.hokensync-copy-btn:hover:not(:disabled) { color: var(--hs-text); }
+
+.hokensync-copy-btn:disabled {
+    opacity: .35;
+    pointer-events: none;
+}
+
+.hokensync-copy-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ============================= */
+/* Правка строк: список ресинка и экран проверки */
+/* ============================= */
+
+.hokensync-resync-actions { flex-wrap: nowrap; }
+
+.hokensync-resync-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 4px;
+}
+
+.hokensync-resync-row .hokensync-tool-btn,
+.hokensync-tool-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--hs-muted);
+}
+
+.hokensync-tool-btn:hover {
+    border-color: var(--hs-line-strong);
+    background: var(--hs-hover);
+    color: var(--hs-text);
+}
+
+.hokensync-tool-btn.hokensync-tool-delete:hover {
+    border-color: color-mix(in srgb, var(--hs-bad) 40%, transparent);
+    background: color-mix(in srgb, var(--hs-bad) 16%, transparent);
+    color: #ffb7c0;
+}
+
+.hokensync-tool-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hokensync-resync-new { background: color-mix(in srgb, var(--hs-accent) 8%, transparent); }
+
+.hokensync-line-input {
+    width: 100%;
+    height: 34px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, var(--hs-accent) 55%, transparent);
+    border-radius: 9px;
+    outline: none;
+    background: var(--hs-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hs-accent) 16%, transparent);
+    color: var(--hs-text);
+    caret-color: var(--hs-accent);
+    font: inherit;
+    font-size: 14px;
+}
+
+.hokensync-line-input::placeholder { color: var(--hs-faint); }
+
+.hokensync-review-input {
+    height: 52px;
+    border-radius: 12px;
+    font-size: 24px;
+    font-weight: 650;
+    text-align: center;
+}
+
+/* ============================= */
+/* Список таймкодов: номера, начало текста, метки частей */
+/* ============================= */
+
+.hokensync-resync-num {
+    color: var(--hs-faint);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Кнопка на всю ширину: новая строка в самое начало текста */
+.hokensync-resync-start {
+    width: 100%;
+    height: 36px;
+    margin: 0 0 4px;
+    gap: 8px;
+    border: 1px dashed var(--hs-line-strong);
+    background: transparent;
+    color: var(--hs-muted);
+    font-size: 13px;
+}
+
+.hokensync-resync-start:hover {
+    border-color: color-mix(in srgb, var(--hs-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 9%, transparent);
+    color: var(--hs-accent);
+}
+
+.hokensync-resync-start-label {
+    position: relative;
+    display: inline-block;
+}
+
+.hokensync-resync-start svg {
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    margin-right: 8px;
+    transform: translateY(-50%);
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Метка части: значок, название, тонкая линия и инструменты (при наведении ярче) */
+.hokensync-resync-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 6px 4px 14px;
+    color: var(--hs-accent);
+}
+
+.hokensync-resync-section-icon svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hokensync-resync-section-label {
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.hokensync-resync-section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--hs-accent) 45%, transparent), transparent);
+}
+
+.hokensync-resync-section-tools {
+    display: flex;
+    gap: 2px;
+    opacity: .55;
+    transition: opacity .15s ease;
+}
+
+.hokensync-resync-section:hover .hokensync-resync-section-tools { opacity: 1; }
+
+.hokensync-resync-section .hokensync-tool-btn {
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
+    flex: 0 0 26px;
+}
+
+/* «+» плавно поворачивается в крестик, пока открыто меню, и возвращается обратно */
+.hokensync-tool-add svg { transition: transform .26s var(--hs-ease); }
+.hokensync-tool-add.is-open svg { transform: rotate(45deg); }
+.hokensync-tool-add { transition: color .2s ease, background .2s ease, border-color .2s ease; }
+
+.hokensync-tool-add.is-open {
+    border-color: color-mix(in srgb, var(--hs-accent) 55%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 20%, transparent);
+    color: var(--hs-accent);
+}
+
+/* ============================= */
+/* Меню выбора (метки частей, «+») — то же жидкое стекло, что у подсказок */
+/* ============================= */
+
+.hokensync-menu {
+    position: fixed;
+    z-index: 150000;
+    min-width: 200px;
+    box-sizing: border-box;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 14px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04)),
+        rgba(30, 33, 50, .66);
+    backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow:
+        0 14px 38px rgba(0, 0, 0, .45),
+        inset 0 1px 0 rgba(255, 255, 255, .2);
+    opacity: 0;
+    transform: translateY(6px) scale(.97);
+    transition: opacity .14s ease, transform .22s var(--hs-ease);
+}
+
+.hokensync-menu[data-placement="bottom"] { transform: translateY(-6px) scale(.97); }
+
+.hokensync-menu.hokensync-menu-visible {
+    opacity: 1;
+    transform: none;
+}
+
+.hokensync-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--hs-text);
+    font: inherit;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: background .12s ease;
+}
+
+.hokensync-menu-item:hover { background: color-mix(in srgb, var(--hs-accent) 24%, transparent); }
+
+.hokensync-menu-num {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .08);
+    color: var(--hs-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.hokensync-menu-heading {
+    padding: 8px 12px 4px;
+    color: var(--hs-faint);
+    font-size: 12px;
+}
+
+.hokensync-menu-separator {
+    height: 1px;
+    margin: 5px 6px;
+    background: var(--hs-line);
+}
+
+.hokensync-tag-btn { gap: 7px; }
+
+.hokensync-tag-btn svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ============================= */
+/* Проверка: значки-инструменты в углу и пояснение конца строки */
+/* ============================= */
+
+#hokensync-review-line { position: relative; }
+
+.hokensync-review-toolbar {
+    position: absolute;
+    top: -8px;
+    right: 0;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--hs-line);
+    border-radius: 12px;
+    background: var(--hs-surface);
+}
+
+#hokensync-review-note {
+    max-width: 520px;
+    margin: 16px auto 0;
+    color: var(--hs-faint);
+    font-size: 13px;
+    line-height: 1.5;
+}

@@ -1,0 +1,776 @@
+/* ============================= */
+/* Ресинк: список строк */
+/* ============================= */
+
+#hokensync-resync-list {
+    flex: 1;
+    min-height: 0;
+    width: min(var(--hs-col), 100%);
+    align-self: center;
+    box-sizing: border-box;
+    margin: 0 0 16px;
+    padding: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--hs-line);
+    border-radius: 14px;
+    background: var(--hs-surface);
+}
+
+.hokensync-resync-row {
+    display: grid;
+    grid-template-columns: 30px 78px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    transition: background .15s ease;
+}
+
+.hokensync-resync-row:hover { background: var(--hs-raised); }
+
+.hokensync-resync-row .hokensync-btn {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+.hokensync-resync-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hokensync-resync-time {
+    color: var(--hs-faint);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hokensync-resync-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--hs-text);
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.hokensync-resync-edit,
+.hokensync-resync-delete { min-width: 88px; }
+
+.hokensync-resync-end {
+    margin-top: 4px;
+    color: var(--hs-accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.hokensync-resync-break-row { background: color-mix(in srgb, var(--hs-accent) 7%, transparent); }
+
+.hokensync-resync-break-row .hokensync-resync-text {
+    position: relative;
+    padding-left: 22px;
+    color: var(--hs-muted);
+    font-weight: 600;
+}
+
+.hokensync-resync-break-row .hokensync-resync-text::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: -65%;
+    width: 12px;
+    height: 115%;
+    border-bottom: 2px solid color-mix(in srgb, var(--hs-accent) 40%, transparent);
+    border-left: 2px solid color-mix(in srgb, var(--hs-accent) 40%, transparent);
+    border-bottom-left-radius: 4px;
+    pointer-events: none;
+}
+
+/* ============================= */
+/* Готово */
+/* ============================= */
+
+#hokensync-done-title {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    text-align: center;
+}
+
+#hokensync-done-title::before {
+    content: '✓';
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 14px;
+    border: 1px solid color-mix(in srgb, var(--hs-ok) 32%, transparent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--hs-ok) 12%, transparent);
+    color: var(--hs-ok);
+    font-size: 24px;
+    font-weight: 600;
+}
+
+#hokensync-done-text {
+    margin-top: 10px;
+    color: var(--hs-muted);
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: center;
+}
+
+#hokensync-preview {
+    flex: 1;
+    min-height: 0;
+    margin: 20px 0 16px;
+    padding: 14px 16px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    border: 1px solid var(--hs-line);
+    border-radius: 14px;
+    background: var(--hs-surface);
+    color: var(--hs-muted);
+    font: 13px/1.65 var(--hs-mono);
+    white-space: pre-wrap;
+}
+
+/* ============================= */
+/* Мои тексты */
+/* ============================= */
+
+#hokensync-library-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 0 16px;
+}
+
+.hokensync-library-header-icon {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid color-mix(in srgb, var(--hs-accent) 28%, transparent);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--hs-accent) 12%, var(--hs-surface));
+    color: var(--hs-accent);
+    font-size: 21px;
+}
+
+.hokensync-library-header-text { min-width: 0; flex: 1; }
+
+.hokensync-library-title {
+    color: var(--hs-text);
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+    line-height: 1.15;
+}
+
+.hokensync-library-description {
+    margin-top: 5px;
+    color: var(--hs-faint);
+    font-size: 13px;
+}
+
+.hokensync-library-count {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border: 1px solid color-mix(in srgb, var(--hs-accent) 24%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--hs-accent) 12%, transparent);
+    color: var(--hs-accent);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.hokensync-library-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 42px;
+    margin: 0 0 12px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 12px;
+    background: var(--hs-surface);
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.hokensync-library-search:focus-within {
+    border-color: color-mix(in srgb, var(--hs-accent) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hs-accent) 16%, transparent);
+}
+
+.hokensync-library-search-icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hs-faint);
+}
+
+.hokensync-library-search-icon svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.hokensync-library-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--hs-text);
+    caret-color: var(--hs-accent);
+    font: inherit;
+    font-size: 13.5px;
+}
+
+.hokensync-library-search input::placeholder { color: var(--hs-faint); }
+
+/* Поиск и значки копии данных в одной строке */
+.hokensync-library-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.hokensync-library-toolbar .hokensync-library-search {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.hokensync-btn.hokensync-library-tool {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    padding: 0;
+    border-radius: 12px;
+    background: var(--hs-surface);
+    color: var(--hs-muted);
+}
+
+.hokensync-btn.hokensync-library-tool:hover {
+    border-color: color-mix(in srgb, var(--hs-accent) 40%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 14%, transparent);
+    color: var(--hs-accent);
+}
+
+.hokensync-library-tool svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#hokensync-saved-lyrics-list {
+    flex: 1;
+    min-height: 0;
+    box-sizing: border-box;
+    margin-bottom: 16px;
+    padding: 1px 2px 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.hokensync-saved-lyrics-row {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    min-height: 62px;
+    margin-bottom: 8px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    border: 1px solid var(--hs-line);
+    border-radius: 13px;
+    background: var(--hs-surface);
+    transition: background .15s ease, border-color .15s ease;
+}
+
+.hokensync-saved-lyrics-row:hover {
+    border-color: var(--hs-line-strong);
+    background: var(--hs-raised);
+}
+
+.hokensync-saved-lyrics-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--hs-raised);
+    color: var(--hs-accent);
+    font-size: 17px;
+}
+
+.hokensync-saved-lyrics-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hokensync-saved-lyrics-info { min-width: 0; flex: 1; }
+
+.hokensync-saved-lyrics-title {
+    overflow: hidden;
+    color: var(--hs-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hokensync-saved-lyrics-artist {
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--hs-faint);
+    font-size: 12px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hokensync-btn.hokensync-saved-lyrics-download {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    padding: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hs-muted);
+}
+
+.hokensync-btn.hokensync-saved-lyrics-download:hover {
+    border-color: color-mix(in srgb, var(--hs-accent) 40%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 14%, transparent);
+    color: var(--hs-accent);
+}
+
+.hokensync-saved-lyrics-download svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Кнопка «Опубликовать в LRCLIB»; уже опубликованный текст — зелёное облако с галочкой. */
+.hokensync-btn.hokensync-saved-lyrics-publish.hokensync-published { color: var(--hs-ok); }
+
+.hokensync-btn.hokensync-saved-lyrics-publish.hokensync-published:hover {
+    border-color: color-mix(in srgb, var(--hs-ok) 40%, transparent);
+    background: color-mix(in srgb, var(--hs-ok) 14%, transparent);
+    color: var(--hs-ok);
+}
+
+.hokensync-library-empty {
+    min-height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px dashed var(--hs-line-strong);
+    border-radius: 13px;
+    color: var(--hs-faint);
+    font-size: 13px;
+    text-align: center;
+}
+
+
+.hs-as-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 14px;
+}
+
+.hs-as-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.hs-as-heading {
+    color: var(--hs-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.hs-as-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hs-as-hint {
+    flex-basis: 100%;
+    color: var(--hs-faint);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.hs-as-chip {
+    padding: 7px 13px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .07);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, opacity .2s ease;
+}
+
+.hs-as-chip:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .14);
+}
+
+.hs-as-chip:disabled {
+    cursor: default;
+    opacity: .55;
+}
+
+.hs-as-chip.is-picked {
+    border-color: rgba(167, 139, 250, .55);
+    background: rgba(139, 92, 246, .22);
+}
+
+.hs-as-chip.is-active {
+    border-color: rgba(167, 139, 250, .7);
+    background: rgba(139, 92, 246, .35);
+}
+
+.hs-as-chip.is-add {
+    border-style: dashed;
+    color: var(--hs-muted);
+}
+
+.hs-as-search {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.hs-as-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+}
+
+.hs-as-input:focus {
+    border-color: rgba(167, 139, 250, .65);
+}
+
+.hs-as-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 4px;
+}
+
+/* =====================================================================
+   Экран «Разметка слов» (ui/word-sync-screen.ts)
+   ===================================================================== */
+
+/* Экран высотой с окно: всё, что не должно сжиматься (слова, шкала, подписи, кнопки), не сжимается (flex: none), а сжимается только
+   список строк. Раньше шкала с overflow: hidden сжималась первой и превращалась в тонкую линию. */
+#hokensync-main-line.hs-ws-line {
+    flex: 0 0 auto;
+    min-height: 84px;
+    padding: 8px 24px;
+    font-size: 26px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 6px 12px;
+}
+
+.hs-ws-word {
+    padding: 2px 6px;
+    border-radius: 8px;
+    color: var(--hs-faint);
+    cursor: pointer;
+    transition: color .2s ease, outline-color .2s ease, transform .2s ease, text-shadow .2s ease;
+}
+
+.hs-ws-word.is-done { color: rgba(255, 255, 255, .9); }
+
+.hs-ws-word.is-selected {
+    outline: 2px solid var(--hs-accent);
+    outline-offset: 2px;
+    color: #fff;
+}
+
+.hs-ws-word.is-active {
+    color: #fff;
+    text-shadow: 0 0 14px rgba(255, 255, 255, .55);
+    transform: translateY(-2px) scale(1.05);
+}
+
+.hs-ws-end {
+    align-self: center;
+    padding: 2px 6px;
+    border-radius: 8px;
+    color: var(--hs-faint);
+    font-size: 15px;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+
+.hs-ws-end.is-selected {
+    outline: 2px solid var(--hs-accent);
+    outline-offset: 1px;
+    color: #fff;
+}
+
+/* Шкала времени строки: отрезки слов, ручки границ и бегущий курсор */
+.hs-ws-tlcap {
+    flex: none;
+    margin: 10px 0 6px;
+    color: var(--hs-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.hs-ws-tl {
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    width: 100%;
+    height: 112px;
+    min-height: 112px;
+    margin: 0 0 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .05);
+    touch-action: none;
+}
+
+.hs-ws-seg {
+    position: absolute;
+    top: 10px;
+    bottom: 44px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 0 8px 0 10px;
+    overflow: hidden;
+    border: 1px solid rgba(167, 139, 250, .55);
+    border-radius: 8px;
+    background: rgba(139, 92, 246, .3);
+    color: #fff;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.hs-ws-seg.is-selected {
+    border-color: #c4b5fd;
+    background: rgba(139, 92, 246, .55);
+}
+
+.hs-ws-seg.is-open {
+    border-style: dashed;
+    background: rgba(139, 92, 246, .18);
+}
+
+.hs-ws-seg.is-active {
+    border-color: #4ade80;
+    background: rgba(74, 222, 128, .35);
+}
+
+.hs-ws-grip {
+    position: absolute;
+    top: 0;
+    bottom: 34px;
+    z-index: 2;
+    width: 14px;
+    margin-left: -7px;
+    cursor: ew-resize;
+}
+
+.hs-ws-grip::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .8);
+}
+
+.hs-ws-grip.is-end::after { background: #fda4af; }
+
+/* Линейка времени: засечки каждые полсекунды, подписи секунд; по ней перематывают песню */
+.hs-ws-ruler {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: 34px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    background: rgba(255, 255, 255, .04);
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.hs-ws-tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 6px;
+    background: rgba(255, 255, 255, .3);
+    pointer-events: none;
+}
+
+.hs-ws-tick.is-label {
+    height: 10px;
+    background: rgba(255, 255, 255, .55);
+}
+
+/* Подпись секунды под засечкой (текст берётся из data-label) */
+.hs-ws-tick.is-label::after {
+    content: attr(data-label);
+    position: absolute;
+    top: 13px;
+    left: 0;
+    color: var(--hs-muted);
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateX(-50%);
+}
+
+.hs-ws-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 3;
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255, 255, 255, .7);
+    pointer-events: none;
+}
+
+/* hidden перебивается display из правил выше */
+.hs-ws-seg[hidden],
+.hs-ws-grip[hidden],
+.hs-ws-playhead[hidden] { display: none; }
+
+.hs-ws-info {
+    flex: none;
+    min-height: 20px;
+    margin-top: 6px;
+    color: var(--hs-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.hs-ws-hint {
+    flex: none;
+    margin: 4px 0 8px;
+    color: var(--hs-faint);
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* Список всех строк: размеченные отмечены точкой, текущая подсвечена */
+.hs-ws-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+    flex: 1 1 56px;
+    width: 100%;
+    min-height: 56px;
+    max-height: 120px;
+    margin: 8px 0 6px;
+    overflow-y: auto;
+}
+
+.hs-ws-row {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 5px 12px 5px 26px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--hs-faint);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+}
+
+.hs-ws-row::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .18);
+    transform: translateY(-50%);
+}
+
+.hs-ws-row.is-marked::before { background: #4ade80; }
+.hs-ws-row:hover { background: rgba(255, 255, 255, .06); color: var(--hs-text); }
+
+.hs-ws-row.is-current {
+    background: rgba(255, 255, 255, .1);
+    color: #fff;
+}

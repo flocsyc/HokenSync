@@ -1,0 +1,204 @@
+/* ============================= */
+/* Общая сетка экранов */
+/* Все экраны: одинаковые поля, колонка 760px, футер с кнопками внизу */
+/* ============================= */
+
+#hokensync-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: 22px 28px;
+    background: var(--hs-bg);
+}
+
+#hokensync-warning,
+#hokensync-library,
+#hokensync-done {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: min(var(--hs-col), 100%);
+    align-self: center;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+}
+
+#hokensync-done-inner {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#hokensync-status {
+    width: min(var(--hs-col), 100%);
+    min-height: 22px;
+    align-self: center;
+    box-sizing: border-box;
+    margin: 0 0 12px;
+    color: var(--hs-muted);
+    font-size: 13.5px;
+    line-height: 1.45;
+}
+
+.hokensync-status-success { color: var(--hs-ok) !important; }
+.hokensync-status-error { color: var(--hs-bad) !important; }
+
+/* Единый футер: одинаковая ширина, отступ и разделитель на каждом экране */
+#hokensync-buttons,
+#hokensync-library-footer {
+    flex: 0 0 auto;
+    width: min(var(--hs-col), 100%);
+    align-self: center;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--hs-line);
+}
+
+#hokensync-library-footer { justify-content: flex-end; }
+
+/* ============================= */
+/* Кнопки */
+/* ============================= */
+
+.hokensync-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 11px;
+    background: var(--hs-raised);
+    color: var(--hs-text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+}
+
+.hokensync-btn:hover {
+    background: var(--hs-hover);
+    border-color: rgba(255, 255, 255, .22);
+}
+
+.hokensync-btn:active { transform: translateY(1px); }
+
+.hokensync-btn:focus-visible {
+    outline: 2px solid var(--hs-accent);
+    outline-offset: 2px;
+}
+
+.hokensync-btn:disabled {
+    opacity: .4;
+    cursor: default;
+    transform: none;
+}
+
+.hokensync-btn:disabled:hover {
+    background: var(--hs-raised);
+    border-color: var(--hs-line-strong);
+}
+
+.hokensync-btn.primary {
+    --hs-flow: linear-gradient(110deg,
+        var(--hs-accent) 0%,
+        color-mix(in srgb, var(--hs-accent) 48%, #fff) 45%,
+        var(--hs-accent) 100%) 0 0 / 200% 100%;
+    position: relative;
+    overflow: hidden;
+    border-color: transparent;
+    background: var(--hs-flow);
+    color: var(--hs-accent-ink);
+    animation: hs-tab-flow 5s linear infinite, hs-btn-glow 3s ease-in-out infinite;
+}
+
+.hokensync-btn.primary:hover {
+    border-color: transparent;
+    background: var(--hs-flow);
+    filter: brightness(1.08);
+}
+
+/* Блик пробегает по кнопке, как по выбранному столбику. */
+.hokensync-btn.primary::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    bottom: -40%;
+    left: 0;
+    width: 38%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .5), transparent);
+    transform: translateX(-160%) skewX(-20deg);
+    pointer-events: none;
+    animation: hs-tab-sheen 3.6s ease-in-out infinite;
+}
+
+/* Неактивная кнопка не переливается. */
+.hokensync-btn.primary:disabled,
+.hokensync-btn.primary:disabled::after { animation: none; }
+
+.hokensync-btn.primary:disabled:hover { filter: none; }
+
+@keyframes hs-btn-glow {
+    0%, 100% { box-shadow: 0 2px 12px color-mix(in srgb, var(--hs-accent) 30%, transparent); }
+    50% { box-shadow: 0 3px 22px 1px color-mix(in srgb, var(--hs-accent) 55%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hokensync-btn.primary,
+    .hokensync-btn.primary::after { animation: none; }
+}
+
+.hokensync-btn.danger {
+    border-color: color-mix(in srgb, var(--hs-bad) 32%, transparent);
+    background: color-mix(in srgb, var(--hs-bad) 12%, var(--hs-raised));
+    color: #ffb7c0;
+}
+
+.hokensync-btn.danger:hover {
+    border-color: color-mix(in srgb, var(--hs-bad) 50%, transparent);
+    background: color-mix(in srgb, var(--hs-bad) 22%, var(--hs-raised));
+}
+
+.hokensync-btn.danger:disabled:hover {
+    border-color: color-mix(in srgb, var(--hs-bad) 32%, transparent);
+    background: color-mix(in srgb, var(--hs-bad) 12%, var(--hs-raised));
+}
+
+.hokensync-btn.break-edit,
+.hokensync-btn.hokensync-edit-text-btn {
+    border-color: color-mix(in srgb, var(--hs-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 14%, var(--hs-raised));
+    color: color-mix(in srgb, var(--hs-accent) 70%, #fff);
+}
+
+.hokensync-btn.break-edit:hover,
+.hokensync-btn.hokensync-edit-text-btn:hover {
+    border-color: color-mix(in srgb, var(--hs-accent) 60%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 24%, var(--hs-raised));
+}
+
+.hokensync-btn.ml-auto { margin-left: auto; }
+
+.hokensync-preview-toggle {
+    width: 150px;
+    min-width: 150px;
+    flex: 0 0 150px;
+}
