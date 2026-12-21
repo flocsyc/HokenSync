@@ -1,0 +1,1202 @@
+/* ===== 12-settings-seek-sync ===== */
+/* ============================= */
+/* Настройки аддона: фон меню и подсказок, отключение анимаций */
+/* Атрибуты на <html> ставит hoken-settings.ts */
+/* ============================= */
+
+/* Обычный фон цвета Яндекс Музыки вместо «жидкого стекла»: только меню и подсказки. */
+html[data-hokensync-style="normal"] .hokensync-menu,
+html[data-hokensync-style="normal"] #hokensync-tooltip,
+html[data-hokensync-style="normal"] .hs-qp-card {
+    --hs-plain-bg: #292929;
+    background: var(--hs-plain-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .5);
+}
+
+html[data-hokensync-style="normal"] #hokensync-tooltip,
+html[data-hokensync-style="normal"] .hs-qp-card { box-shadow: none; }
+
+/* Блик стекла на меню в обычном режиме не нужен. */
+html[data-hokensync-style="normal"] .hokensync-menu::before { display: none; }
+
+/* Отключить анимации: окно, кнопки, меню, подсказки, тосты, баннеры. */
+html[data-hokensync-anim="off"] #hokensync-overlay,
+html[data-hokensync-anim="off"] #hokensync-overlay *,
+html[data-hokensync-anim="off"] #hokensync-overlay *::before,
+html[data-hokensync-anim="off"] #hokensync-overlay *::after,
+html[data-hokensync-anim="off"] #hokensync-toast-container *,
+html[data-hokensync-anim="off"] #hokensync-banner-container *,
+html[data-hokensync-anim="off"] #hokensync-tooltip,
+html[data-hokensync-anim="off"] #hokensync-tooltip *,
+html[data-hokensync-anim="off"] #hokensync-queue-pop,
+html[data-hokensync-anim="off"] #hokensync-queue-pop *,
+html[data-hokensync-anim="off"] .hokensync-menu,
+html[data-hokensync-anim="off"] .hokensync-menu *,
+html[data-hokensync-anim="off"] .hokensync-menu::before,
+html[data-hokensync-anim="off"] .hokensync-delete-modal,
+html[data-hokensync-anim="off"] .hokensync-delete-modal * {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* Без анимации закрытия окно и уведомления должны пропадать сразу, а не висеть до таймера в JS. */
+html[data-hokensync-anim="off"] #hokensync-overlay.hokensync-closing,
+html[data-hokensync-anim="off"] .hokensync-toast-hiding,
+html[data-hokensync-anim="off"] .hokensync-banner-hiding {
+    opacity: 0;
+}
+
+/* Полоска «сколько осталось жить» у тоста без анимации застыла бы полной. */
+html[data-hokensync-anim="off"] .hokensync-toast-progress { display: none; }
+
+
+/* ============================= */
+/* Полоса перемотки на экране разметки */
+/* ============================= */
+
+#hokensync-seekbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(var(--hs-col), 100%);
+    align-self: center;
+    box-sizing: border-box;
+    margin: 4px 0 10px;
+}
+
+.hokensync-seek-track {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 22px;
+}
+
+#hokensync-seekbar input[type='range'] {
+    --seek-progress: 0%;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#hokensync-seekbar input[type='range']:focus { outline: none; }
+
+#hokensync-seekbar input[type='range']::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--hs-accent) var(--seek-progress), var(--hs-raised) var(--seek-progress));
+}
+
+#hokensync-seekbar input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hs-accent) 40%, transparent);
+}
+
+/* Чёрточки таймкодов: поле смещено на полуширину бегунка, чтобы они совпадали с его положением. */
+.hokensync-seek-marks {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 7px;
+    right: 7px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.hokensync-seek-mark {
+    position: absolute;
+    top: 50%;
+    width: 2px;
+    height: 12px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, .55);
+    transform: translateY(-50%);
+}
+
+.hokensync-seek-mark.break { background: var(--hs-warn); }
+
+.hokensync-seek-total {
+    flex: 0 0 auto;
+    color: var(--hs-faint);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ============================= */
+/* Экран разметки: оформление (свечение, градиенты, переливы) */
+/* Заменяет прежний блок «низ списка следующих строк мягко растворяется в фоне окна» */
+/* ============================= */
+
+#hokensync-content {
+    --sync-a: var(--hs-accent);
+    --sync-b: #6fd6ff;
+    --sync-c: #ff8fd8;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+/* Общий фон окна: сияние и виньетка лежат под шапкой и содержимым сразу, поэтому шапка не отличается от меню. */
+.hokensync-window-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+    --sync-a: var(--hs-accent);
+    --sync-b: #6fd6ff;
+    --sync-c: #ff8fd8;
+}
+
+#hokensync-header,
+#hokensync-content { z-index: 1; }
+
+/* Северное сияние: три цветных пятна медленно дрейфуют за текстом */
+.hokensync-window-bg::before {
+    content: '';
+    position: absolute;
+    inset: -25%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(38% 34% at 18% 22%, color-mix(in srgb, var(--sync-a) 34%, transparent), transparent 70%),
+        radial-gradient(34% 38% at 84% 18%, color-mix(in srgb, var(--sync-b) 20%, transparent), transparent 70%),
+        radial-gradient(42% 36% at 62% 88%, color-mix(in srgb, var(--sync-c) 18%, transparent), transparent 70%);
+    will-change: transform;
+    animation: hs-sync-aurora 22s ease-in-out infinite alternate;
+}
+
+/* Мягкая виньетка по краям, чтобы текст читался */
+.hokensync-window-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(4, 5, 9, .55) 100%);
+}
+
+/* Время сверху: светящиеся цифры, пульсирующее свечение за ними */
+#hokensync-sync-top {
+    position: relative;
+    margin: 0 0 8px;
+    text-align: center;
+}
+
+#hokensync-sync-top::before {
+    content: '';
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 360px;
+    height: 120px;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--sync-a) 38%, transparent), transparent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: hs-sync-breathe 4.5s ease-in-out infinite;
+}
+
+#hokensync-current-time {
+    position: relative;
+    color: #f4f0ff;
+    font-size: 46px;
+    filter:
+        drop-shadow(0 0 10px color-mix(in srgb, var(--sync-a) 70%, transparent))
+        drop-shadow(0 0 26px color-mix(in srgb, var(--sync-a) 40%, transparent));
+}
+
+/* Сотые доли — голубоватые, двоеточие мягко мигает */
+.hokensync-clock-cell:nth-last-child(-n + 3) { color: color-mix(in srgb, var(--sync-b) 72%, #fff); }
+
+.hokensync-clock-cell:nth-last-child(6) {
+    color: color-mix(in srgb, var(--sync-a) 60%, #fff);
+    animation: hs-sync-colon 1s ease-in-out infinite;
+}
+
+#hokensync-progress {
+    position: relative;
+    display: inline-block;
+    margin-top: 6px;
+    padding: 3px 14px;
+    border: 1px solid color-mix(in srgb, var(--sync-a) 32%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--sync-a) 10%, transparent);
+    color: color-mix(in srgb, var(--sync-a) 55%, #fff);
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+/* Строки текста */
+#hokensync-main-line {
+    text-shadow:
+        0 0 30px color-mix(in srgb, var(--sync-a) 45%, transparent),
+        0 2px 18px rgba(0, 0, 0, .45);
+}
+
+#hokensync-previous-line { color: rgba(236, 238, 246, .36); }
+.hokensync-next-line { color: rgba(236, 238, 246, .46); }
+
+/* Низ списка мягко гаснет и просвечивает фон: последняя строка едва видна */
+#hokensync-next-lines {
+    position: relative;
+    -webkit-mask-image: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, .18) 100%);
+    mask-image: linear-gradient(to bottom, #000 30%, rgba(0, 0, 0, .18) 100%);
+}
+
+#hokensync-next-lines::after { content: none; }
+
+/* Полоса перемотки: градиентная заливка и светящийся бегунок */
+#hokensync-seekbar input[type='range']::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--sync-a) 0%, var(--sync-b) var(--seek-progress), rgba(255, 255, 255, .09) var(--seek-progress));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--sync-a) 30%, transparent);
+}
+
+#hokensync-seekbar input[type='range']::-webkit-slider-thumb {
+    width: 16px;
+    height: 16px;
+    margin-top: -4px;
+    background: #fff;
+    box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--sync-b) 35%, transparent),
+        0 0 18px color-mix(in srgb, var(--sync-b) 70%, transparent);
+}
+
+.hokensync-seek-marks {
+    left: 8px;
+    right: 8px;
+}
+
+.hokensync-seek-mark {
+    background: rgba(255, 255, 255, .75);
+    box-shadow: 0 0 6px rgba(255, 255, 255, .5);
+}
+
+.hokensync-seek-mark.break {
+    background: var(--hs-warn);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--hs-warn) 70%, transparent);
+}
+
+.hokensync-seek-total { color: color-mix(in srgb, var(--sync-b) 60%, #fff); }
+
+@keyframes hs-sync-aurora {
+    from { transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1); }
+    to { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.1); }
+}
+
+@keyframes hs-sync-breathe {
+    0%, 100% { opacity: .7; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+}
+
+@keyframes hs-sync-colon {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hokensync-window-bg::before,
+    #hokensync-sync-top::before,
+    .hokensync-clock-cell { animation: none !important; }
+}
+
+/* Время «перелистывается» как в календаре */
+.hokensync-clock-cell {
+    position: relative;
+    display: inline-block;
+    height: 1.1em;
+    overflow: hidden;
+    vertical-align: top;
+}
+
+.hokensync-clock-digit { display: block; }
+
+.hokensync-clock-old {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+}
+
+.hokensync-clock-strip { display: block; will-change: transform; }
+
+.hokensync-clock-strip > span {
+    display: block;
+    height: 1.1em;
+}
+
+/* Крупные шаги времени строки на экране проверки (±1, ±5, ±10 с) */
+#hokensync-coarse-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 10px;
+}
+
+/* ===== 13-glass-windows ===== */
+/* ============================================================ */
+/* Жидкое стекло для всех окон HokenSync                         */
+/* Заменяет прежний блок «Счётчик строк в углу и шапка окна из   */
+/* «жидкого стекла»» целиком (счётчик строк оставлен ниже).      */
+/* Работает, пока в настройках не выбран «Обычный» фон.          */
+/* ============================================================ */
+
+/* Счётчик «3 / 12»: правый верхний угол экрана разметки */
+#hokensync-progress {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin-top: 0;
+    padding: 2px 11px;
+    font-size: 11.5px;
+}
+
+/* --- Материал: все плитки, поля и подписи становятся стеклянными, цвета подобраны по расчёту контраста --- */
+html:not([data-hokensync-style='normal']) #hokensync-overlay {
+    --hs-bg: rgba(8, 9, 15, .42);
+    --hs-surface: rgba(255, 255, 255, .085);
+    --hs-raised: rgba(255, 255, 255, .115);
+    --hs-hover: rgba(255, 255, 255, .17);
+    --hs-line: rgba(255, 255, 255, .10);
+    --hs-line-strong: rgba(255, 255, 255, .18);
+    --hs-muted: rgba(236, 238, 246, .86);
+    --hs-faint: rgba(236, 238, 246, .70);
+    --hs-well: rgba(8, 9, 15, .42);
+
+    background: rgba(5, 6, 10, .76);
+    -webkit-backdrop-filter: blur(8px) saturate(1.15);
+    backdrop-filter: blur(8px) saturate(1.15);
+}
+
+/* Меню, подсказки, тосты: тонировка чуть плотнее, чтобы текст читался на любой подложке */
+:root {
+    --hs-glass-bg: rgba(12, 13, 20, .52);
+    --hs-glass-blur: blur(18px) saturate(1.8) brightness(1.2) contrast(1.05);
+}
+
+/* --- Окно --- */
+html:not([data-hokensync-style='normal']) #hokensync-window {
+    isolation: isolate;
+    border: 1px solid rgba(255, 255, 255, .18);
+    background:
+        radial-gradient(55% 45% at 100% 100%, color-mix(in srgb, var(--hs-accent) 22%, transparent), transparent 70%),
+        linear-gradient(145deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02) 55%, rgba(255, 255, 255, 0) 100%),
+        rgba(14, 15, 24, .72);
+    -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    backdrop-filter: blur(40px) saturate(1.8);
+    box-shadow:
+        0 30px 90px rgba(0, 0, 0, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .34),
+        inset 1px 0 0 rgba(255, 255, 255, .12),
+        inset 0 -1px 0 rgba(0, 0, 0, .35);
+}
+
+/* Редкий мягкий блик проходит по стеклу слева направо */
+html:not([data-hokensync-style='normal']) #hokensync-window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .06) 50%, transparent 58%);
+    background-size: 260% 100%;
+    background-position: 120% 0;
+    animation: hs-window-sheen 14s ease-in-out infinite;
+}
+
+@keyframes hs-window-sheen {
+    0% { background-position: 120% 0; }
+    55%, 100% { background-position: -40% 0; }
+}
+
+html:not([data-hokensync-style='normal']) #hokensync-header {
+    background: transparent;
+    border-bottom-color: rgba(255, 255, 255, .10);
+}
+
+html:not([data-hokensync-style='normal']) #hokensync-content { background: transparent; }
+
+/* --- Поля ввода, списки и переключатели: тёмная «лунка», на ней текст читается лучше всего --- */
+html:not([data-hokensync-style='normal']) #hokensync-textarea,
+html:not([data-hokensync-style='normal']) .hokensync-textarea-backdrop,
+html:not([data-hokensync-style='normal']) #hokensync-preview,
+html:not([data-hokensync-style='normal']) #hokensync-resync-list,
+html:not([data-hokensync-style='normal']) .hokensync-library-search {
+    background: var(--hs-well);
+}
+
+html:not([data-hokensync-style='normal']) .hokensync-tabs,
+html:not([data-hokensync-style='normal']) .hokensync-navtab {
+    background: rgba(8, 9, 15, .42);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, .3), 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+/* --- Окно подтверждения удаления --- */
+html:not([data-hokensync-style='normal']) .hokensync-delete-modal-card {
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .03)),
+        rgba(16, 17, 27, .78) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(1.8) !important;
+    backdrop-filter: blur(26px) saturate(1.8) !important;
+    border-color: rgba(255, 255, 255, .20) !important;
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, .55),
+        inset 0 1px 0 rgba(255, 255, 255, .32) !important;
+}
+
+/* --- Режим «Отключить анимации» (экономия видеокарты): без размытия подложки и блика, но тонированное стекло остаётся --- */
+html[data-hokensync-anim='off'] #hokensync-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+html[data-hokensync-anim='off']:not([data-hokensync-style='normal']) #hokensync-window {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background:
+        linear-gradient(145deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .02)),
+        rgba(18, 19, 30, .94);
+}
+
+html[data-hokensync-anim='off'] #hokensync-window::after { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    html:not([data-hokensync-style='normal']) #hokensync-window::after { animation: none; }
+}
+
+/* Режим «Отключить анимации»: сияние на фоне стоит на месте */
+html[data-hokensync-anim='off'] .hokensync-window-bg::before { animation: none; }
+
+/* Таймкоды на остальных экранах: как время на экране разметки */
+#hokensync-break-current-time {
+    color: #f4f0ff;
+    filter:
+        drop-shadow(0 0 10px color-mix(in srgb, var(--sync-a) 70%, transparent))
+        drop-shadow(0 0 26px color-mix(in srgb, var(--sync-a) 40%, transparent));
+}
+
+#hokensync-review-time {
+    color: #f4f0ff;
+    filter:
+        drop-shadow(0 0 8px color-mix(in srgb, var(--sync-a) 70%, transparent))
+        drop-shadow(0 0 18px color-mix(in srgb, var(--sync-a) 40%, transparent));
+}
+
+.hokensync-resync-time {
+    color: color-mix(in srgb, var(--sync-b) 72%, #fff);
+}
+
+/* --- Метки источников текста на главном экране --- */
+.hokensync-source-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+/* Сворачивающийся блок: метки источников плавно уходят, когда текст отключён */
+.hokensync-collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows .42s cubic-bezier(.4, 0, .2, 1), opacity .3s ease;
+}
+
+.hokensync-collapse > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+#hokensync-warning.hokensync-lyrics-off .hokensync-collapse {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#hokensync-warning.hokensync-lyrics-off #hokensync-memory-status {
+    opacity: .45;
+}
+
+#hokensync-warning #hokensync-memory-status,
+#hokensync-warning-icon,
+#hokensync-warning-title,
+#hokensync-warning-description {
+    transition: opacity .17s ease, transform .17s ease, color .3s ease, background-color .3s ease, border-color .3s ease;
+}
+
+#hokensync-warning-icon.hokensync-swap,
+#hokensync-warning-title.hokensync-swap,
+#hokensync-warning-description.hokensync-swap {
+    opacity: 0;
+    transform: translateY(5px);
+}
+
+/* Тумблер «Текст песни» — вверху окна по центру. Длинный рельс: ползунок с нотой переезжает с пружинкой, по рельсу бегут
+   «эквалайзер»-столбики, при выключении нота зачёркивается. Это кнопка role=switch, подсказка — общая, в стиле аддона. */
+.hs-lt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto 14px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    user-select: none;
+}
+
+.hs-lt:focus-visible {
+    outline: 2px solid rgba(255, 255, 255, .55);
+    outline-offset: 2px;
+}
+
+.hs-lt-rail {
+    position: relative;
+    flex: none;
+    width: 92px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .09);
+    overflow: hidden;
+    transition: background .45s ease, border-color .45s ease, box-shadow .45s ease;
+}
+
+.hs-lt.is-on .hs-lt-rail {
+    border-color: rgba(216, 180, 254, .55);
+    background: linear-gradient(110deg, #7c3aed, #c026d3 58%, #fb7185);
+    box-shadow: 0 0 20px rgba(167, 139, 250, .42), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+.hs-lt-bars {
+    position: absolute;
+    top: 50%;
+    left: 52px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 16px;
+    transform: translateY(-50%);
+    opacity: .35;
+    transition: left .55s cubic-bezier(.34, 1.3, .64, 1), opacity .35s ease;
+}
+
+.hs-lt.is-on .hs-lt-bars {
+    left: 13px;
+    opacity: .95;
+}
+
+.hs-lt-bars i {
+    display: block;
+    width: 3px;
+    height: 14px;
+    border-radius: 2px;
+    background: #fff;
+    transform: scaleY(.14);
+    transform-origin: center;
+    transition: transform .4s ease;
+}
+
+.hs-lt.is-on .hs-lt-bars i {
+    animation: hs-lt-eq 1.1s ease-in-out infinite;
+}
+
+.hs-lt.is-on .hs-lt-bars i:nth-child(2) { animation-delay: -.25s; }
+.hs-lt.is-on .hs-lt-bars i:nth-child(3) { animation-delay: -.5s; }
+.hs-lt.is-on .hs-lt-bars i:nth-child(4) { animation-delay: -.75s; }
+.hs-lt.is-on .hs-lt-bars i:nth-child(5) { animation-delay: -.95s; }
+
+@keyframes hs-lt-eq {
+    0%, 100% { transform: scaleY(.3); }
+    50% { transform: scaleY(1); }
+}
+
+.hs-lt-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+    transition: transform .6s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.hs-lt.is-on .hs-lt-thumb {
+    transform: translateX(60px);
+}
+
+.hs-lt-thumb svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.1;
+}
+
+.hs-lt-note {
+    stroke: #6b7280;
+    transition: stroke .4s ease;
+}
+
+.hs-lt.is-on .hs-lt-note {
+    stroke: #7c3aed;
+}
+
+.hs-lt-slash {
+    stroke: #ef4444;
+    stroke-dasharray: 22;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset .4s ease .12s;
+}
+
+.hs-lt.is-on .hs-lt-slash {
+    stroke-dashoffset: 22;
+    transition-delay: 0s;
+}
+
+.hs-lt-pulse .hs-lt-thumb {
+    animation: hs-lt-pop .5s ease;
+}
+
+@keyframes hs-lt-pop {
+    0% { scale: 1 1; }
+    35% { scale: 1.3 .8; }
+    70% { scale: .92 1.08; }
+    100% { scale: 1 1; }
+}
+
+.hs-lt-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 72px;
+    text-align: left;
+}
+
+.hs-lt-name {
+    color: var(--hs-text, #fff);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.hs-lt-state {
+    color: var(--hs-muted);
+    font-size: 11px;
+    transition: color .3s ease;
+}
+
+.hs-lt.is-on .hs-lt-state {
+    color: #c4b5fd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hs-lt-rail, .hs-lt-thumb, .hs-lt-bars, .hokensync-collapse { transition-duration: .01s; }
+    .hs-lt.is-on .hs-lt-bars i, .hs-lt-pulse .hs-lt-thumb { animation: none; }
+}
+
+.hokensync-source-chips[hidden] {
+    display: none;
+}
+
+.hokensync-source-caption {
+    color: var(--hs-faint);
+    font-size: 12px;
+    margin-right: 2px;
+}
+
+.hokensync-source-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 11px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .07);
+    color: var(--hs-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.hokensync-source-chip:hover {
+    background: rgba(255, 255, 255, .14);
+    color: var(--hs-text);
+}
+
+.hokensync-source-chip:active {
+    transform: scale(.96);
+}
+
+.hokensync-source-chip.active {
+    border-color: color-mix(in srgb, var(--hs-accent) 60%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 22%, transparent);
+    color: var(--hs-text);
+    cursor: default;
+}
+
+.hokensync-source-chip.active::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--hs-accent);
+    box-shadow: 0 0 8px var(--hs-accent);
+}
+
+/* ===== 14-ym-glass ===== */
+/* ============================================================ */
+/* Жидкое стекло для окон самой Яндекс Музыки                    */
+/* Окна, меню, всплывающие панели, уведомления и подсказки.      */
+/* Материал как у родного стекла Яндекс Музыки: тёмное, но       */
+/* светлое за ним «просвечивает» (контраст выше, яркость ниже).  */
+/* Работает при включённом «Стекло для окон Яндекс Музыки».      */
+/* Селекторы по началу имени класса: хвост с хэшем меняется при  */
+/* обновлении Яндекс Музыки, а начало остаётся.                  */
+/* ============================================================ */
+
+:root {
+    /* Прозрачное тёмное стекло: фон за окном хорошо виден, текст читается. */
+    /* Меню — лёгкая тёмная заливка и умеренное размытие: без заливки яркая обложка за меню светилась. */
+    --hs-ym-tint: rgba(18, 18, 22, .5);
+    --hs-ym-blur: blur(28px) saturate(1.3);
+    /* Окна ЯМ почти непрозрачные: у ЯМ подложка окна плавно появляется (opacity), из-за этого размытие
+       под самим окном не срабатывает, и полупрозрачное окно сливалось с тем, что за ним. */
+    --hs-ym-window-tint: rgba(20, 20, 25, .95);
+    --hs-ym-window-blur: blur(24px) saturate(1.6);
+    --hs-ym-sheen: linear-gradient(transparent, transparent);
+    --hs-ym-rim: 0 0 0 transparent;
+    --hs-ym-border: #fff1;
+    /* Рамка окон ЯМ: тонкая, едва заметная, без бликов. Такая же — у уведомлений и громкости. */
+    --hs-ym-edge: rgba(255, 255, 255, .08);
+
+    /* Подсказки к кнопкам — плоское дымчатое стекло: без бликов и тени, тонкая рамка. */
+    --hs-tip-bg: rgba(12, 13, 20, .46);
+    --hs-tip-blur: blur(14px) saturate(1.7);
+    --hs-tip-border: rgba(255, 255, 255, .14);
+    --hs-tip-shadow: none;
+    --hs-tip-radius: 10px;
+}
+
+/* --- Окна ---
+   Какой блок — само окно, определяет ym-windows.ts по размерам и ставит data-hs-ymwin:
+   box — видимое окно, shell — подложка на весь экран, inner — блоки внутри окна.
+   Правило для box — в конце файла, чтобы его ничто не перебило. --- */
+html[data-hokensync-ymglass='on'] :is([data-hs-ymwin='shell'], [data-hs-ymwin='inner']) {
+    border-color: transparent !important;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* --- Меню, списки, всплывающие панели, уведомления и подсказки --- */
+html[data-hokensync-ymglass='on'] :is(
+    .s7_MO4NdsYs7nPQALD8W,
+    [class*='ArtistsMenu_root'],
+    [class*='ContextMenu_root'],
+    [class*='ContextMenu_menu'],
+    [class*='ContextMenuDesktop_root'],
+    [class*='ContextMenuPlaylistsList_root'],
+    [class*='ContextSubMenuAddToPlaylist_menu'],
+    [class*='PopoverWithActions_popoverContent'],
+    [class*='Popover_root'],
+    [class*='Popover_content'],
+    [class*='WordsCardPopoverDesktop_root'],
+    [class*='SortDropdown_container'],
+    [class*='Dropdown_menu'],
+    [class*='Dropdown_content'],
+    [class*='AlbumDonationMenu_popover'],
+    [role='menu'],
+    [role='listbox'],
+    [class*='NotificationsInitializer_toastClassName'],
+    [class*='Toast_root'],
+    [class*='Toast_toast'],
+    [class*='Notification_root'],
+    [class*='Snackbar_root'],
+    .Toastify__toast,
+    [class*='TooltipWithTitle_root'],
+    [class*='Tooltip_root'],
+    [class*='Tooltip_tooltip'],
+    [class*='Tooltip_content'],
+    [class*='Hint_root'],
+    [role='tooltip']
+):not([id^='hokensync']) {
+    border: 1px solid var(--hs-ym-border) !important;
+    background: var(--hs-ym-sheen), var(--hs-ym-tint) !important;
+    -webkit-backdrop-filter: var(--hs-ym-blur) !important;
+    backdrop-filter: var(--hs-ym-blur) !important;
+    box-shadow: none !important;
+}
+
+/* --- Подсказки к кнопкам: жидкое стекло (свой материал поверх общего) --- */
+html[data-hokensync-ymglass='on'] :is(
+    [class*='TooltipWithTitle_root'],
+    [class*='Tooltip_root'],
+    [class*='Tooltip_tooltip'],
+    [class*='Tooltip_content'],
+    [class*='Hint_root'],
+    [role='tooltip']
+):not([id^='hokensync']) {
+    border: 1px solid var(--hs-tip-border) !important;
+    border-radius: var(--hs-tip-radius) !important;
+    background: var(--hs-tip-bg) !important;
+    -webkit-backdrop-filter: var(--hs-tip-blur) !important;
+    backdrop-filter: var(--hs-tip-blur) !important;
+    box-shadow: var(--hs-tip-shadow) !important;
+    color: #fff !important;
+}
+
+/* Вложенные друг в друга панели не красим второй раз: иначе стекло становится вдвое темнее. */
+html[data-hokensync-ymglass='on'] :is(
+    [class*='ContextMenu_root'],
+    [class*='ContextMenuDesktop_root'],
+    [class*='Popover_root'],
+    [class*='Dropdown_menu'],
+    [class*='Tooltip_root'],
+    [class*='TooltipWithTitle_root'],
+    [role='menu'],
+    [role='tooltip']
+) :is(
+    [class*='ContextMenu_menu'],
+    [class*='Popover_content'],
+    [class*='Dropdown_content'],
+    [class*='Tooltip_tooltip'],
+    [class*='Tooltip_content'],
+    [role='menu'],
+    [role='listbox'],
+    [role='tooltip']
+) {
+    border-color: transparent !important;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* Уведомления ЯМ: обёртка и сама плашка — обе скруглены, стекло только у внешней.
+   Раньше стекло было у обеих, и у обёртки оставались квадратные углы. */
+html[data-hokensync-ymglass='on'] :is(
+    [class*='NotificationsInitializer_toastClassName'],
+    [class*='Toast_root'],
+    [class*='Toast_toast'],
+    [class*='Notification_root'],
+    [class*='Snackbar_root'],
+    .Toastify__toast
+) {
+    border-radius: 14px !important;
+}
+
+html[data-hokensync-ymglass='on'] :is(
+    [class*='NotificationsInitializer_toastClassName'],
+    [class*='Toast_root'],
+    [class*='Toast_toast'],
+    [class*='Notification_root'],
+    [class*='Snackbar_root'],
+    .Toastify__toast
+) :is(
+    [class*='NotificationsInitializer_toastClassName'],
+    [class*='Toast_root'],
+    [class*='Toast_toast'],
+    [class*='Notification_root'],
+    [class*='Snackbar_root'],
+    .Toastify__toast
+) {
+    border-color: transparent !important;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* --- Подсказки и уведомления HokenSync: тот же материал, что у Яндекс Музыки --- */
+html[data-hokensync-design='on']:not([data-hokensync-anim='off']) #hokensync-tooltip,
+html[data-hokensync-design='on']:not([data-hokensync-anim='off']) .hs-qp-card {
+    border-color: var(--hs-tip-border);
+    border-radius: var(--hs-tip-radius);
+    background: var(--hs-tip-bg);
+    -webkit-backdrop-filter: var(--hs-tip-blur);
+    backdrop-filter: var(--hs-tip-blur);
+    box-shadow: var(--hs-tip-shadow);
+}
+
+html[data-hokensync-design='on']:not([data-hokensync-anim='off']) .hokensync-toast {
+    -webkit-backdrop-filter: var(--hs-ym-blur);
+    backdrop-filter: var(--hs-ym-blur);
+    box-shadow: none;
+}
+
+/* --- Режим «Отключить анимации» (экономия видеокарты): без размытия, но тонированное стекло остаётся --- */
+html[data-hokensync-anim='off'][data-hokensync-ymglass='on'] :is(
+    [class*='ArtistsMenu_root'],
+    [class*='ContextMenu_root'],
+    [class*='ContextMenuPlaylistsList_root'],
+    [class*='ContextSubMenuAddToPlaylist_menu'],
+    [class*='PopoverWithActions_popoverContent'],
+    [class*='Popover_root'],
+    [class*='WordsCardPopoverDesktop_root'],
+    [class*='SortDropdown_container'],
+    [class*='Dropdown_menu'],
+    [class*='AlbumDonationMenu_popover'],
+    [class*='TooltipWithTitle_root'],
+    [class*='Tooltip_root'],
+    [class*='NotificationsInitializer_toastClassName'],
+    [class*='Toast_root'],
+    [role='menu'],
+    [role='tooltip']
+):not([class*='Fullscreen']):not([id^='hokensync']) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)),
+        rgba(16, 16, 22, .95) !important;
+}
+
+/* Ползунок громкости в нижней панели: тонкая стеклянная капсула вокруг шкалы (как в ChromaSync), без серой коробки */
+html[data-hokensync-ymglass='on'] [class*='ChangeVolume_root'] {
+    --slider-thumb-box-shadow-color: #0000;
+}
+
+/* ЯМ плавно проявляет ползунок; пока идёт проявление, размытие под ним не рисуется и включается
+   только в конце. Поэтому у капсулы своя плотная стеклянная заливка: в начале и в конце она выглядит
+   одинаково, без «прозрачный -> сплошной». Анимацию ЯМ не трогаем. */
+html[data-hokensync-ymglass='on'] [class*='ChangeVolume_wrapperSlider'] {
+    border: 1px solid var(--hs-ym-edge) !important;
+    border-radius: 999px !important;
+    background: rgba(16, 16, 22, .5) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .3) !important;
+}
+
+html[data-hokensync-ymglass='on'] [data-test-id='CHANGE_VOLUME_SLIDER'] {
+    background: transparent !important;
+}
+
+html[data-hokensync-anim='off'][data-hokensync-ymglass='on'] [class*='ChangeVolume_wrapperSlider'] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: rgba(24, 24, 28, .92) !important;
+}
+
+
+/* --- Подложка под окнами и меню: как в ChromaSync — фон не темнеет и не размывается.
+   У ЯМ подложка бывает и отдельным блоком, и родителем самого окна — убираем оба варианта. --- */
+html[data-hokensync-ymglass='on'] :is(
+    [class*='Modal'][class*='overlay' i],
+    [class*='Modal'][class*='backdrop' i],
+    [class*='Dialog'][class*='overlay' i],
+    [class*='Dialog'][class*='backdrop' i],
+    [class*='Drawer'][class*='overlay' i],
+    [class*='ReactModal__Overlay']
+):not([class*='Fullscreen']):not([id^='hokensync']):not([data-hs-ymwin='box']) {
+    background: transparent !important;
+    background-color: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
+}
+
+/* Панель настроек «Моей волны» — без заливки, размытие 50px */
+html[data-hokensync-ymglass='on']:not([data-hokensync-anim='off']) [class*='VibeSettings_root'] {
+    background: 0 !important;
+    -webkit-backdrop-filter: blur(50px) !important;
+    backdrop-filter: blur(50px) !important;
+}
+
+/* --- Само окно ЯМ: жидкое стекло. Меняем только внешний вид — анимацию, прозрачность
+   и масштаб не трогаем. То, что за окном, сильно размыто и приглушено, поэтому текст читается.
+   Если размытие под окном в этом месте невозможно (у родителя есть filter и т.п.),
+   ym-windows.ts ставит data-hs-ymwin-solid — тогда окно плотное, чтобы не стало нечитаемым. --- */
+html[data-hokensync-ymglass='on'] [data-hs-ymwin='box']:not(#hokensync-none) {
+    border: 1px solid var(--hs-ym-edge) !important;
+    outline: none !important;
+    background: rgba(16, 16, 22, .52) !important;
+    background-color: rgba(16, 16, 22, .52) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(1.8) brightness(.85) !important;
+    backdrop-filter: blur(20px) saturate(1.8) brightness(.85) !important;
+    border-radius: 20px !important;
+    box-shadow:
+        0 24px 70px rgba(0, 0, 0, .45),
+        0 2px 8px rgba(0, 0, 0, .25) !important;
+}
+
+/* Размытие недоступно или включён режим «Отключить анимации»: то же стекло, но плотное */
+html[data-hokensync-ymglass='on'] [data-hs-ymwin='box'][data-hs-ymwin-solid]:not(#hokensync-none),
+html[data-hokensync-anim='off'][data-hokensync-ymglass='on'] [data-hs-ymwin='box']:not(#hokensync-none) {
+    background: var(--hs-ym-window-tint) !important;
+    background-color: var(--hs-ym-window-tint) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+
+/* --- Уведомления ЯМ (снизу и сверху по центру): рамка как у окон, прозрачный фон и небольшое размытие.
+   Вложенные плашки не трогаем — иначе стекло удвоится. --- */
+html[data-hokensync-ymglass='on'] :is(
+    [class*='NotificationsInitializer_toastClassName'],
+    [class*='Toast_root'],
+    [class*='Toast_toast'],
+    [class*='Notification_root'],
+    [class*='Snackbar_root'],
+    .Toastify__toast
+):not([id^='hokensync']):not(:is([class*='NotificationsInitializer_toastClassName'], [class*='Toast_root'], [class*='Toast_toast'], [class*='Notification_root'], [class*='Snackbar_root'], .Toastify__toast) *) {
+    border: 1px solid var(--hs-ym-edge) !important;
+    background: rgba(16, 16, 22, .32) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(1.4) !important;
+    backdrop-filter: blur(10px) saturate(1.4) !important;
+    box-shadow: none !important;
+}
+
+/* Уведомления HokenSync — так же */
+html[data-hokensync-design='on']:not([data-hokensync-anim='off']) .hokensync-toast {
+    border-color: var(--hs-ym-edge);
+    background: rgba(16, 16, 22, .32);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+    backdrop-filter: blur(10px) saturate(1.4);
+    box-shadow: none;
+}
+
+/* --- Меню выбора устройства вывода: размытие сильно слабее --- */
+html[data-hokensync-ymglass='on'] :is(
+    [class*='ContextMenu_root'],
+    [class*='ContextMenuDesktop_root'],
+    [class*='Popover_root'],
+    [class*='PopoverWithActions_popoverContent'],
+    [class*='Dropdown_menu'],
+    [role='menu'],
+    [role='listbox']
+):is(
+    [class*='Device' i],
+    [class*='AudioOutput' i],
+    [class*='Speaker' i],
+    [data-test-id*='DEVICE' i],
+    :has([class*='Device' i], [class*='AudioOutput' i], [data-test-id*='DEVICE' i])
+):not([id^='hokensync']) {
+    -webkit-backdrop-filter: blur(6px) saturate(1.3) !important;
+    backdrop-filter: blur(6px) saturate(1.3) !important;
+}
+
+/* Меню устройств, найденное по содержимому (device-menu.ts): слабое размытие на всех его слоях с размытием */
+html[data-hokensync-ymglass='on'] [data-hokensync-devices='blur'] {
+    -webkit-backdrop-filter: blur(6px) saturate(1.3) !important;
+    backdrop-filter: blur(6px) saturate(1.3) !important;
+}
+
+/* --- Очередь: у ЯМ сверху и снизу списка чёрные затенения — на прозрачном фоне они выглядят как дыры --- */
+html[data-hokensync-ymglass='on'] [class*='PlayQueue_root']::before,
+html[data-hokensync-ymglass='on'] [class*='PlayQueue_root']::after {
+    display: none !important;
+}
+
+/* --- Шкала воспроизведения и громкость: цвета обложки (--hs-cover-1..3) и бегущий светлый блик.
+   Два слоя в одном фоне: сверху — мягкая белая полоса, которая пробегает по заливке и делает паузу;
+   снизу — градиент из цветов обложки, который медленно течёт. Блик виден даже на одноцветной обложке. --- */
+:root {
+    /* Первый и последний цвет одинаковые — цикл без шва. Цвета обложки чуть стянуты к основному
+       (cover-2), чтобы соседние не спорили, а плитка градиента в 4 длины шкалы: на шкале виден один
+       мягкий переход, а не три резких. */
+    --hs-flow-1: color-mix(in oklab, var(--hs-cover-1) 72%, var(--hs-cover-2));
+    --hs-flow-3: color-mix(in oklab, var(--hs-cover-3) 72%, var(--hs-cover-2));
+    --hs-flow-stops:
+        var(--hs-flow-1) 0%,
+        var(--hs-cover-2) 33.3%,
+        var(--hs-flow-3) 66.7%,
+        var(--hs-flow-1) 100%;
+    --hs-flow-shine: transparent 0%, transparent 38%, rgba(255, 255, 255, .62) 50%, transparent 62%, transparent 100%;
+}
+
+/* Блик (первый слой, ширина 250%) пробегает слева направо за первую половину цикла и ждёт.
+   Цвета (второй слой, ширина 200%) сдвигаются равномерно ровно на одну плитку. */
+/* Плитка цветов шириной 400%: сдвиг на целую плитку — это -133.333% позиции. */
+@keyframes hs-seek-flow {
+    0% { background-position: 103% 50%, 0% 50%; }
+    50% { background-position: -3% 50%, -66.667% 50%; }
+    100% { background-position: -3% 50%, -133.333% 50%; }
+}
+
+html[data-hokensync-ymglass='on'] :is(
+    [class*='ChangeTimecodeBackground_progressbar'],
+    [class*='PlayerBarDesktopWithBackgroundProgressBar_progressBar']
+)::before {
+    background-color: transparent !important;
+    background-image: linear-gradient(90deg, var(--hs-flow-shine)), linear-gradient(in oklab 90deg, var(--hs-flow-stops)) !important;
+    background-size: 250% 100%, 400% 100% !important;
+    background-repeat: no-repeat, repeat !important;
+    animation: hs-seek-flow 12s linear infinite !important;
+}
+
+html[data-hokensync-ymglass='on'] [class*='ChangeTimecodeBackground_thumb'] {
+    background: var(--hs-cover-2) !important;
+}
+
+html[data-hokensync-anim='off'] :is(
+    [class*='ChangeTimecodeBackground_progressbar'],
+    [class*='PlayerBarDesktopWithBackgroundProgressBar_progressBar']
+)::before {
+    animation: none !important;
+    background-position: 200% 50%, 0% 50% !important;
+}
+
+/* --- Громкость: заливку рисует ::before самого ползунка <input>. Ползунок повёрнут на 90°,
+   поэтому градиент тот же, что у шкалы (вдоль длины), и блик идёт снизу вверх. Раньше градиент шёл
+   поперёк толщины (два цвета) и цеплял подложку sliderContainer. --- */
+html[data-hokensync-ymglass='on'] [class*='ChangeVolume_root'] {
+    --slider-thumb-box-shadow-color: transparent;
+}
+
+html[data-hokensync-ymglass='on'] [class*='ChangeVolume_root'] input::before {
+    background-color: transparent !important;
+    background-image: linear-gradient(90deg, var(--hs-flow-shine)), linear-gradient(in oklab 90deg, var(--hs-flow-stops)) !important;
+    background-size: 250% 100%, 400% 100% !important;
+    background-repeat: no-repeat, repeat !important;
+    animation: hs-seek-flow 12s linear infinite !important;
+}
+
+/* Кружок громкости (у ЯМ жёлтый) — цветом обложки, как кружок шкалы трека. */
+html[data-hokensync-ymglass='on'] [class*='ChangeVolume_root'] input::-webkit-slider-thumb {
+    background: var(--hs-cover-2) !important;
+    background-color: var(--hs-cover-2) !important;
+    border-color: var(--hs-cover-2) !important;
+}
+
+html[data-hokensync-ymglass='on'] [class*='ChangeVolume_root'] {
+    --slider-thumb-color: var(--hs-cover-2);
+    --slider-thumb-background-color: var(--hs-cover-2);
+}
+
+html[data-hokensync-anim='off'] [class*='ChangeVolume_root'] input::before {
+    animation: none !important;
+    background-position: 200% 50%, 0% 50% !important;
+}

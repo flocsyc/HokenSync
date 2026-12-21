@@ -1,0 +1,8 @@
+/* HokenSync: стили разбиты по экранам в папке styles/. Порядок импорта важен — не меняй его. */
+@import './styles/00-base-layout-menu.css';
+@import './styles/01-editor-dialogs.css';
+@import './styles/02-tooltips-menus.css';
+@import './styles/03-player-banner-tabs.css';
+@import './styles/04-settings-glass.css';
+@import './styles/05-cover-lyrics-theme.css';
+@import './styles/06-stream-scrollbars.css';

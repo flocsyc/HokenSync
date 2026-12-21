@@ -1,0 +1,767 @@
+/* ===== 18-stream-panel ===== */
+/* =====================================================================
+   Боковая панель «Поток исполнителей» (ui/stream-panel.ts).
+   Всплывает справа над нижней панелью плеера. Нижний край (bottom) выставляет JS по положению панели плеера.
+   ===================================================================== */
+
+#hokensync-stream-panel {
+    position: fixed;
+    /* Ниже верхней полосы окна (надпись с версией, кнопки управления окном): она 32px, плюс небольшой зазор */
+    top: 40px;
+    right: 12px;
+    bottom: 111px;
+    z-index: 999998;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: min(430px, calc(100vw - 24px));
+    overflow: hidden;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 18px;
+    background: var(--hs-bg);
+    color: var(--hs-text);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+    font-family: var(--hs-font);
+    -webkit-font-smoothing: antialiased;
+    opacity: 0;
+    transform: translateX(28px);
+    transition: opacity .22s var(--hs-ease), transform .3s var(--hs-ease);
+}
+
+#hokensync-stream-panel.is-open {
+    opacity: 1;
+    transform: none;
+}
+
+#hokensync-stream-panel.is-closing {
+    opacity: 0;
+    transform: translateX(28px);
+    pointer-events: none;
+}
+
+/* Обычный фон отключён настройкой: панель из того же стекла, что и окна HokenSync */
+html:not([data-hokensync-style='normal']) #hokensync-stream-panel {
+    --hs-bg: rgba(8, 9, 15, .42);
+    --hs-surface: rgba(255, 255, 255, .085);
+    --hs-raised: rgba(255, 255, 255, .115);
+    --hs-hover: rgba(255, 255, 255, .17);
+    --hs-line: rgba(255, 255, 255, .10);
+    --hs-line-strong: rgba(255, 255, 255, .18);
+    --hs-muted: rgba(236, 238, 246, .86);
+    --hs-faint: rgba(236, 238, 246, .70);
+    --hs-well: rgba(8, 9, 15, .42);
+
+    background: var(--hs-glass-bg);
+    -webkit-backdrop-filter: var(--hs-glass-blur);
+    backdrop-filter: var(--hs-glass-blur);
+}
+
+/* Шапка: значок слева, название и описание, крестик справа. Отступы от краёв одинаковые (18px слева и справа, 16px сверху и снизу),
+   значок и крестик по вертикали стоят на оси текста */
+.hs-sp-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--hs-line);
+}
+
+.hs-sp-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--hs-raised);
+    color: var(--hs-text);
+}
+
+.hs-sp-icon svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hs-sp-text {
+    min-width: 0;
+    flex: 1;
+}
+
+.hs-sp-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.hs-sp-description {
+    margin-top: 3px;
+    color: var(--hs-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.hs-sp-close {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--hs-faint);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+.hs-sp-close:hover {
+    border-color: rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.hs-sp-body {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 4px 18px 18px;
+}
+
+/* ---------------------------------------------------------------------
+   Анимации формы потока (ui/artist-stream.ts)
+   --------------------------------------------------------------------- */
+
+#hokensync-stream-panel .hs-as-chip {
+    transition: background-color .2s ease, border-color .2s ease, opacity .2s ease, transform .2s ease;
+}
+
+@keyframes hs-as-chip-in {
+    from { opacity: 0; transform: scale(.82) translateY(5px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes hs-as-fade-in {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Новый чип появляется, уходящий растворяется (стаггер: --i задаёт порядковый номер) */
+#hokensync-stream-panel .hs-as-chip.is-new {
+    animation: hs-as-chip-in .28s var(--hs-ease, ease) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+#hokensync-stream-panel .hs-as-chip.is-leaving {
+    opacity: 0;
+    transform: scale(.8);
+    pointer-events: none;
+}
+
+#hokensync-stream-panel .hs-as-hint.hs-as-fade { animation: hs-as-fade-in .3s ease both; }
+
+/* Порядок песен: ползунок плавно переезжает с одного варианта на другой */
+.hs-as-switch {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    padding: 2px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .06);
+}
+
+.hs-as-thumb {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    box-sizing: border-box;
+    width: calc(50% - 2px);
+    border: 1px solid rgba(167, 139, 250, .7);
+    border-radius: 999px;
+    background: rgba(139, 92, 246, .35);
+    transition: transform .32s var(--hs-ease, ease);
+}
+
+.hs-as-switch[data-mode='mix'] .hs-as-thumb { transform: translateX(100%); }
+
+.hs-as-switch button {
+    position: relative;
+    z-index: 1;
+    padding: 4px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--hs-muted);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color .25s ease, opacity .2s ease;
+}
+
+.hs-as-switch button[aria-pressed='true'] { color: #fff; }
+
+.hs-as-switch button[aria-disabled='true'] {
+    cursor: default;
+    opacity: .55;
+}
+
+/* Блок «Добавить исполнителя» плавно сворачивается, пока поток собирается или идёт */
+.hs-as-collapse {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .32s var(--hs-ease, ease), opacity .25s ease;
+}
+
+.hs-as-collapse > div {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.hs-as-collapse.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+}
+
+/* Неактивная кнопка при наведении не подсвечивается (у «Запустить поток» подсветка перебивала общий сброс) */
+#hokensync-stream-panel .hokensync-btn:disabled:hover {
+    border-color: var(--hs-line-strong);
+    background: var(--hs-raised);
+}
+
+#hokensync-stream-panel .hokensync-btn.hokensync-edit-text-btn:disabled:hover {
+    border-color: color-mix(in srgb, var(--hs-accent) 38%, transparent);
+    background: color-mix(in srgb, var(--hs-accent) 14%, var(--hs-raised));
+}
+
+/* Анимации выключены настройкой */
+html[data-hokensync-anim='off'] #hokensync-stream-panel *,
+html[data-hokensync-anim='off'] #hokensync-stream-panel {
+    animation: none !important;
+    transition: none !important;
+}
+
+/* Кнопка «Потока исполнителей» в главном меню, справа от «Мои тексты» */
+#hokensync-stream-btn {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+}
+
+#hokensync-stream-btn svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#hokensync-stream-btn.is-active {
+    border-color: rgba(167, 139, 250, .7);
+    background: rgba(139, 92, 246, .3);
+}
+
+/* Подсказка должна лежать поверх боковой панели */
+#hokensync-tooltip { z-index: 1000001; }
+
+/* Чипы с аватаркой исполнителя (подсказки и результаты поиска) */
+#hokensync-stream-panel .hs-as-chip.has-avatar {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 14px 4px 4px;
+}
+
+.hs-as-avatar {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .12);
+    color: rgba(255, 255, 255, .8);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.hs-as-avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Подсказка про очередь над кнопкой очереди в нижней панели плеера (ui/queue-hover.ts) и под ней по центру кнопка «Поток исполнителей».
+   Материал и шрифты как у подсказок HokenSync (#hokensync-tooltip), заголовок и текст — классы .hokensync-tooltip-*. */
+#hokensync-queue-pop {
+    position: fixed;
+    z-index: 1000000;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .16s ease, transform .2s var(--hs-ease, ease);
+    font-family: var(--hs-font);
+}
+
+#hokensync-queue-pop.is-open {
+    opacity: 1;
+    transform: none;
+}
+
+.hs-qp-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px 13px 8px 8px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 14px;
+    background: rgba(12, 13, 20, .6);
+    -webkit-backdrop-filter: blur(14px) saturate(1.7);
+    backdrop-filter: blur(14px) saturate(1.7);
+    box-shadow: none;
+    cursor: pointer;
+    transition: border-color .2s ease;
+}
+
+.hs-qp-info {
+    display: block;
+    cursor: default;
+}
+
+/* Кнопка «Поток исполнителей» под подсказкой про очередь: небольшая, по центру */
+.hs-qp-stream {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: 8px;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: 6px 12px 6px 9px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 999px;
+    background: rgba(12, 13, 20, .6);
+    -webkit-backdrop-filter: blur(14px) saturate(1.7);
+    backdrop-filter: blur(14px) saturate(1.7);
+    color: rgba(255, 255, 255, .88);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.hs-qp-stream:hover { border-color: rgba(255, 255, 255, .3); }
+
+.hs-qp-stream:focus-visible {
+    outline: 2px solid var(--hs-accent, #9a88ff);
+    outline-offset: 2px;
+}
+
+.hs-qp-stream.is-active {
+    border-color: rgba(167, 139, 250, .7);
+    background: rgba(139, 92, 246, .3);
+}
+
+.hs-qp-stream-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.hs-qp-stream-icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hs-qp-stream-title { white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+    #hokensync-queue-pop,
+    .hs-qp-card,
+    .hs-qp-stream { transition: none; }
+}
+
+/* ---------------------------------------------------------------------
+   Плейлист и подключение к Яндекс Музыке (ui/artist-stream.ts). Все смены состояния плавные.
+   --------------------------------------------------------------------- */
+
+/* Универсальный плавно сворачивающийся блок */
+#hokensync-stream-panel .hs-as-fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .34s var(--hs-ease, ease), opacity .26s ease;
+}
+
+#hokensync-stream-panel .hs-as-fold > div {
+    min-height: 0;
+    margin: -3px;
+    padding: 3px;
+    overflow: hidden;
+}
+
+#hokensync-stream-panel .hs-as-fold.is-collapsed {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#hokensync-stream-panel .hs-as-stack {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+}
+
+#hokensync-stream-panel .hs-as-pad {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Свёрнутый блок не оставляет двойной зазор */
+#hokensync-stream-panel .hs-as-pad > .hs-as-fold {
+    transition: grid-template-rows .34s var(--hs-ease, ease), opacity .26s ease, margin .34s var(--hs-ease, ease);
+}
+
+#hokensync-stream-panel .hs-as-pad > .hs-as-fold.is-collapsed { margin-top: -8px; }
+
+/* Выбор плейлиста */
+#hokensync-stream-panel .hs-as-picker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 14px;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 14px;
+    background: var(--hs-surface);
+    color: var(--hs-text);
+    font-family: var(--hs-font);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, opacity .2s ease;
+}
+
+#hokensync-stream-panel .hs-as-picker > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#hokensync-stream-panel .hs-as-picker::after {
+    content: '';
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    margin: -4px 3px 0 0;
+    border-right: 2px solid var(--hs-faint);
+    border-bottom: 2px solid var(--hs-faint);
+    transform: rotate(45deg);
+    transition: transform .3s var(--hs-ease, ease), margin .3s var(--hs-ease, ease), border-color .2s ease;
+}
+
+#hokensync-stream-panel .hs-as-picker:hover {
+    border-color: color-mix(in srgb, var(--hs-accent) 45%, var(--hs-line-strong));
+    background: var(--hs-raised);
+}
+
+#hokensync-stream-panel .hs-as-picker[aria-expanded='true'] {
+    border-color: color-mix(in srgb, var(--hs-accent) 75%, transparent);
+    background: var(--hs-raised);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--hs-accent) 20%, transparent);
+}
+
+#hokensync-stream-panel .hs-as-picker[aria-expanded='true']::after {
+    margin-top: 4px;
+    border-color: var(--hs-accent);
+    transform: rotate(225deg);
+}
+
+#hokensync-stream-panel .hs-as-picker:disabled { opacity: .6; cursor: progress; }
+
+#hokensync-stream-panel .hs-as-picklist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 196px;
+    box-sizing: border-box;
+    padding: 4px;
+    overflow-y: auto;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 14px;
+    background: var(--hs-surface);
+}
+
+#hokensync-stream-panel .hs-as-pickitem {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hs-muted);
+    font-family: var(--hs-font);
+    font-size: 13px;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .18s ease, color .18s ease;
+}
+
+#hokensync-stream-panel .hs-as-pickitem > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#hokensync-stream-panel .hs-as-pickitem:hover {
+    background: var(--hs-hover);
+    color: var(--hs-text);
+}
+
+#hokensync-stream-panel .hs-as-pickitem.is-selected {
+    background: color-mix(in srgb, var(--hs-accent) 22%, transparent);
+    color: #fff;
+}
+
+#hokensync-stream-panel .hs-as-pickcount {
+    flex: 0 0 auto;
+    color: var(--hs-faint);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+#hokensync-stream-panel .hs-as-pickitem.is-selected .hs-as-pickcount { color: color-mix(in srgb, var(--hs-accent) 70%, #fff); }
+
+/* Подключено: статус и «Забыть токен» */
+#hokensync-stream-panel .hs-as-access {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid var(--hs-line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--hs-surface) 70%, transparent);
+}
+
+#hokensync-stream-panel .hs-as-access-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #5fd39a;
+    box-shadow: 0 0 0 3px rgba(95, 211, 154, .2), 0 0 10px rgba(95, 211, 154, .7);
+}
+
+#hokensync-stream-panel .hs-as-access-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--hs-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+#hokensync-stream-panel .hokensync-btn.hs-as-ghost {
+    height: 30px;
+    padding: 0 12px;
+    border-color: transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--hs-faint);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#hokensync-stream-panel .hokensync-btn.hs-as-ghost:hover {
+    border-color: var(--hs-line-strong);
+    background: var(--hs-hover);
+    color: var(--hs-text);
+}
+
+/* Не подключено: карточка из двух шагов */
+#hokensync-stream-panel .hs-as-connect {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--hs-line-strong);
+    border-radius: 16px;
+    background: var(--hs-surface);
+}
+
+#hokensync-stream-panel .hs-as-connect-title {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#hokensync-stream-panel .hs-as-connect .hs-as-hint { margin: 0; }
+
+#hokensync-stream-panel .hs-as-connect-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#hokensync-stream-panel .hs-as-connect-actions .hokensync-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    font-size: 13.5px;
+}
+
+/* Поля внутри сворачивающихся блоков занимают всю ширину и не сжимаются по высоте */
+#hokensync-stream-panel .hs-as-fold .hs-as-input {
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+#hokensync-stream-panel .hs-as-link {
+    align-self: flex-start;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: var(--hs-faint);
+    font-family: var(--hs-font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+
+#hokensync-stream-panel .hs-as-link::after {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin: 0 0 3px 8px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform .3s var(--hs-ease, ease), margin .3s var(--hs-ease, ease);
+}
+
+#hokensync-stream-panel .hs-as-link:hover { color: var(--hs-text); }
+#hokensync-stream-panel .hs-as-link[aria-expanded='true']::after { margin-bottom: -2px; transform: rotate(225deg); }
+
+#hokensync-stream-panel .hs-as-manual-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 6px;
+}
+
+#hokensync-stream-panel .hs-as-manual-body .hs-as-hint { margin: 0; }
+
+/* Статус под блоком (загрузка, ошибка): плавно появляется, во время ожидания крутится значок */
+#hokensync-stream-panel .hs-as-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    color: var(--hs-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#hokensync-stream-panel .hs-as-status.is-busy::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    box-sizing: border-box;
+    border: 2px solid color-mix(in srgb, var(--hs-accent) 30%, transparent);
+    border-top-color: var(--hs-accent);
+    border-radius: 50%;
+    animation: hs-as-spin .7s linear infinite;
+}
+
+@keyframes hs-as-spin { to { transform: rotate(360deg); } }
+
+/* Ряд действий: кнопки не пересоздаются, а плавно меняют подпись, ширину и прозрачность */
+#hokensync-stream-panel .hs-as-actions { flex-wrap: nowrap; }
+
+#hokensync-stream-panel .hs-as-actions > .hokensync-btn { flex: 0 0 auto; }
+
+#hokensync-stream-panel .hs-as-slot {
+    flex: 0 1 auto;
+    max-width: 240px;
+    overflow: hidden;
+    opacity: 1;
+    transition: max-width .34s var(--hs-ease, ease), opacity .24s ease, margin .34s var(--hs-ease, ease);
+}
+
+#hokensync-stream-panel .hs-as-slot.is-gone {
+    max-width: 0;
+    margin-left: -8px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+#hokensync-stream-panel .hs-as-slot > .hokensync-btn { width: 100%; }
+
+#hokensync-stream-panel .hs-as-relabel { animation: hs-as-fade-in .28s ease both; }
+
+/* ===== 19-hidden-scrollbars ===== */
+/* =====================================================================
+   Полосы прокрутки в аддоне не рисуются. Прокручивать можно как обычно: колесом, трекпадом, перетаскиванием, клавишами.
+   Охватывает всё, у чего id начинается с hokensync (окно, боковая панель потока, страница текста, меню) и всё внутри.
+   Зазор под полосу (scrollbar-gutter) тоже убран, чтобы текст не сдвигался. Страницы самой Яндекс Музыки не затрагиваются.
+   ===================================================================== */
+
+[id^='hokensync'],
+[id^='hokensync'] * {
+    scrollbar-width: none !important;
+    scrollbar-gutter: auto !important;
+    -ms-overflow-style: none !important;
+}
+
+[id^='hokensync']::-webkit-scrollbar,
+[id^='hokensync'] *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
